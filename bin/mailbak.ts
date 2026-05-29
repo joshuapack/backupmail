@@ -91,8 +91,8 @@ async function handleAuthCommand(subCommand: string | undefined, args: string[],
 }
 
 async function handleBackupCommand(args: string[], parsed: any) {
-  const accountId = args[0];
-  
+  const accountId = parsed.command[1];
+
   if (!accountId) {
     logger.error('Account ID is required');
     console.log('\nUsage: mailbak backup <accountId> [options]');
@@ -109,8 +109,8 @@ async function handleBackupCommand(args: string[], parsed: any) {
 }
 
 async function handleListCommand(args: string[], parsed: any) {
-  const accountId = args[0];
-  
+  const accountId = parsed.command[1];
+
   if (!accountId) {
     logger.error('Account ID is required');
     console.log('\nUsage: mailbak list <accountId>');
@@ -121,8 +121,9 @@ async function handleListCommand(args: string[], parsed: any) {
 }
 
 async function handleMigrateCommand(args: string[], parsed: any) {
-  const [fromAccountId, toAccountId] = args;
-  
+  const fromAccountId = parsed.command[1];
+  const toAccountId = parsed.command[2];
+
   if (!fromAccountId || !toAccountId) {
     logger.error('Both source and destination account IDs are required');
     console.log('\nUsage: mailbak migrate <fromAccountId> <toAccountId> [options]');

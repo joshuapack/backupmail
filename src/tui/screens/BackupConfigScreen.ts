@@ -2,14 +2,14 @@
  * Backup Configuration Screen - Select folders, formats, and export location
  */
 
-import { 
+import {
   BoxRenderable,
   TextRenderable,
   SelectRenderable,
   SelectRenderableEvents,
   InputRenderable,
   InputRenderableEvents,
-  type CliRenderer 
+  type CliRenderer
 } from '@opentui/core';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
@@ -41,7 +41,7 @@ export class BackupConfigScreen {
   private selectedFormats: Set<ExportFormat> = new Set(['mbox', 'eml', 'json']);
   private exportLocation = './email-backups';
   private currentStep: ConfigStep = ConfigStep.LOADING_FOLDERS;
-  
+
   // UI elements
   private contentContainer: BoxRenderable;
   private statusText?: TextRenderable;
@@ -110,7 +110,7 @@ export class BackupConfigScreen {
     children.forEach(child => {
       this.contentContainer.remove(child.id);
     });
-    
+
     this.statusText = undefined;
     this.locationMenu = undefined;
     this.formatMenu = undefined;
@@ -121,7 +121,7 @@ export class BackupConfigScreen {
   private async loadFolders() {
     this.clearContent();
     this.currentStep = ConfigStep.LOADING_FOLDERS;
-    
+
     this.statusText = new TextRenderable(this.renderer, {
       id: 'status',
       content: '⏳ Loading folders from your account...\n\nPlease wait...',
@@ -139,6 +139,7 @@ export class BackupConfigScreen {
 
       await provider.connect();
       this.folders = await provider.getFolders();
+      this.folders = this.flattenFolders(this.folders);
       await provider.disconnect();
 
       // Select all folders by default
@@ -153,10 +154,24 @@ export class BackupConfigScreen {
     }
   }
 
+  private flattenFolders(folders: Folder[]): Folder[] {
+    const flat: Folder[] = [];
+    const traverse = (list: Folder[]) => {
+      for (const folder of list) {
+        flat.push(folder);
+        if (folder.children && folder.children.length > 0) {
+          traverse(folder.children);
+        }
+      }
+    };
+    traverse(folders);
+    return flat;
+  }
+
   private showExportLocationSelection() {
     this.clearContent();
     this.currentStep = ConfigStep.SELECT_EXPORT_LOCATION;
-    
+
     const instructionText = new TextRenderable(this.renderer, {
       id: 'instruction',
       content: `✅ Found ${this.folders.length} folders with emails\n\nWhere do you want to save the backup?`,
@@ -208,7 +223,7 @@ export class BackupConfigScreen {
 
   private showCustomPathInput() {
     this.clearContent();
-    
+
     const instructionText = new TextRenderable(this.renderer, {
       id: 'instruction',
       content: 'Enter custom backup path:\n\n(Press Enter when done)',
@@ -243,7 +258,7 @@ export class BackupConfigScreen {
 
   private showCloudNotImplemented() {
     this.clearContent();
-    
+
     const messageText = new TextRenderable(this.renderer, {
       id: 'message',
       content: '☁️  Cloud Storage Coming Soon!\n\nPlanned features:\n• Google Drive integration\n• Dropbox sync\n• AWS S3 backup\n• OneDrive support\n\nFor now, please use local backup.\n\nPress Esc to go back.',
@@ -258,7 +273,7 @@ export class BackupConfigScreen {
   private showFormatSelection() {
     this.clearContent();
     this.currentStep = ConfigStep.SELECT_FORMATS;
-    
+
     const instructionText = new TextRenderable(this.renderer, {
       id: 'instruction',
       content: `Backup Location: ${this.exportLocation}\n\nSelect backup formats (all recommended):`,
@@ -313,10 +328,10 @@ export class BackupConfigScreen {
   private showConfirmation() {
     this.clearContent();
     this.currentStep = ConfigStep.CONFIRM;
-    
+
     const totalMessages = this.folders.reduce((sum, f) => sum + (f.messageCount || 0), 0);
     const formatsStr = Array.from(this.selectedFormats).join(', ').toUpperCase();
-    
+
     const summaryText = new TextRenderable(this.renderer, {
       id: 'summary',
       content: `📋 Backup Summary:\n\n✉️  Account: ${this.account.email}\n📁 Folders: ${this.folders.length} (${this.selectedFolders.size} selected)\n📊 Formats: ${formatsStr}\n💾 Location: ${this.exportLocation}\n\nReady to start backup?`,
@@ -377,7 +392,7 @@ export class BackupConfigScreen {
   private showError(message: string) {
     this.clearContent();
     this.currentStep = ConfigStep.ERROR;
-    
+
     this.statusText = new TextRenderable(this.renderer, {
       id: 'status',
       content: `❌ Error loading folders!\n\n${message}\n\nPress Esc to go back or Enter to retry.`,

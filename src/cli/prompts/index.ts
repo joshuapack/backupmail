@@ -1,3 +1,5 @@
+import readline from 'readline';
+
 /**
  * CLI prompts using Bun's native capabilities
  * No external dependencies!
@@ -54,7 +56,7 @@ export async function prompt(options: PromptOptions): Promise<string> {
  */
 export async function password(message: string): Promise<string> {
   process.stdout.write(`${colors.cyan}?${colors.reset} ${message}: `);
-  
+
   // Bun.password() is not available in all versions, so we'll use a workaround
   // In production, you'd use Bun.password() when available
   const pass = await readLine();
@@ -65,10 +67,10 @@ export async function password(message: string): Promise<string> {
  * Prompt for confirmation (yes/no)
  */
 export async function confirm(options: ConfirmOptions): Promise<boolean> {
-  const defaultText = options.default !== undefined 
-    ? ` ${colors.gray}(${options.default ? 'Y/n' : 'y/N'})${colors.reset}` 
+  const defaultText = options.default !== undefined
+    ? ` ${colors.gray}(${options.default ? 'Y/n' : 'y/N'})${colors.reset}`
     : '';
-  
+
   process.stdout.write(`${colors.cyan}?${colors.reset} ${options.message}${defaultText}: `);
 
   const input = await readLine();
@@ -93,7 +95,7 @@ export async function confirm(options: ConfirmOptions): Promise<boolean> {
  */
 export async function select(options: SelectOptions): Promise<string> {
   console.log(`${colors.cyan}?${colors.reset} ${options.message}`);
-  
+
   options.choices.forEach((choice, index) => {
     console.log(`  ${colors.cyan}${index + 1})${colors.reset} ${choice.name}`);
   });
@@ -115,13 +117,15 @@ export async function select(options: SelectOptions): Promise<string> {
  * Read a line from stdin
  */
 async function readLine(): Promise<string> {
-  const buf = new Uint8Array(1024);
-  const n = await Bun.stdin.stream().getReader().read();
-  
-  if (n.value) {
-    const decoder = new TextDecoder();
-    return decoder.decode(n.value).trim();
-  }
-  
-  return '';
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  return new Promise((resolve) => {
+    rl.on('line', (line) => {
+      rl.close();
+      resolve(line);
+    });
+  });
 }

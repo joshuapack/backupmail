@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "backupmail",
@@ -7,6 +8,7 @@
         "@opentui/core": "^0.1.72",
         "googleapis": "^144.0.0",
         "imap": "^0.8.19",
+        "mailbak": "^0.2.0",
         "mailparser": "^3.7.1",
       },
       "devDependencies": {
@@ -251,6 +253,8 @@
     "libqp": ["libqp@2.1.1", "", {}, "sha512-0Wd+GPz1O134cP62YU2GTOPNA7Qgl09XwCqM5zpBv87ERCXdfDtyKXvV7c9U22yWJh44QZqBocFnXN11K96qow=="],
 
     "linkify-it": ["linkify-it@5.0.0", "", { "dependencies": { "uc.micro": "^2.0.0" } }, "sha512-5aHCbzQRADcdP+ATqnDuhhJ/MRIqDkZX5pyjFHRRysS8vZ5AbqGEoFIb6pYHPZ+L/OC2Lc+xT8uHVVR5CAK/wQ=="],
+
+    "mailbak": ["mailbak@0.2.2", "", { "dependencies": { "@opentui/core": "^0.1.72", "googleapis": "^144.0.0", "imap": "^0.8.19", "mailbak": "^0.2.0", "mailparser": "^3.7.1" }, "bin": { "mailbak": "bin/mailbak.ts" } }, "sha512-u3ltDjd2277BUgABOJ6Xo6TJAnuXnb+d72i1DM2FUXsBF38bxEWU8ZepExo37qbWf5LHE6dAe6TB4adR6lpTrA=="],
 
     "mailparser": ["mailparser@3.9.1", "", { "dependencies": { "@zone-eu/mailsplit": "5.4.8", "encoding-japanese": "2.2.0", "he": "1.2.0", "html-to-text": "9.0.5", "iconv-lite": "0.7.0", "libmime": "5.3.7", "linkify-it": "5.0.0", "nodemailer": "7.0.11", "punycode.js": "2.3.1", "tlds": "1.261.0" } }, "sha512-6vHZcco3fWsDMkf4Vz9iAfxvwrKNGbHx0dV1RKVphQ/zaNY34Buc7D37LSa09jeSeybWzYcTPjhiZFxzVRJedA=="],
 

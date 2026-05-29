@@ -2,7 +2,7 @@
  * Main TUI Application - Manages screens and navigation
  */
 
-import { createCliRenderer, type CliRenderer } from '@opentui/core';
+import { ConsolePosition, createCliRenderer, type CliRenderer } from '@opentui/core';
 import { NavigationManager, type ScreenState } from './utils/navigation';
 import { MainMenuScreen } from './screens/MainMenuScreen';
 import { AccountListScreen } from './screens/AccountListScreen';
@@ -20,6 +20,11 @@ export class MailbakTuiApp {
     // Create renderer
     this.renderer = await createCliRenderer({
       consoleOptions: {
+        position: ConsolePosition.BOTTOM,
+        sizePercent: 30,
+        colorInfo: "#00FFFF",
+        colorWarn: "#FFFF00",
+        colorError: "#FF0000",
         startInDebugMode: false,
       },
     });
@@ -50,27 +55,27 @@ export class MailbakTuiApp {
       case 'main-menu':
         this.currentScreen = new MainMenuScreen(this.renderer, this.navigation);
         break;
-      
+
       case 'account-list':
         this.currentScreen = new AccountListScreen(this.renderer, this.navigation, screenState.data);
         break;
-      
+
       case 'add-account':
         this.currentScreen = new AddAccountScreen(this.renderer, this.navigation);
         break;
-      
+
       case 'backup-config':
         this.currentScreen = new BackupConfigScreen(this.renderer, this.navigation, screenState.data);
         break;
-      
+
       case 'backup-progress':
         this.currentScreen = new BackupProgressScreen(this.renderer, this.navigation, screenState.data);
         break;
-      
+
       case 'backup-summary':
         this.currentScreen = new BackupSummaryScreen(this.renderer, this.navigation, screenState.data);
         break;
-      
+
       default:
         console.error(`Unknown screen type: ${screenState.type}`);
         this.navigation.navigate('main-menu');

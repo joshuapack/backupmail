@@ -84,7 +84,7 @@ export class ImapProvider extends BaseEmailProvider {
 
   async getFolders(): Promise<Folder[]> {
     this.ensureConnected();
-    
+
     return new Promise((resolve, reject) => {
       this.imap!.getBoxes((err, boxes) => {
         if (err) {
@@ -102,13 +102,16 @@ export class ImapProvider extends BaseEmailProvider {
     const folders: Folder[] = [];
 
     for (const [name, box] of Object.entries<any>(boxes)) {
+      logger.error(`Processing folder: ${name}`);
+
       const path = parentPath ? `${parentPath}${box.delimiter}${name}` : name;
-      
+
       const folder: Folder = {
         name,
         path,
         delimiter: box.delimiter,
         flags: box.attribs || [],
+        children: []
       };
 
       if (box.children) {
@@ -302,11 +305,26 @@ export class ImapProvider extends BaseEmailProvider {
     });
   }
 
+  private flattenFolders(folders: Folder[]): Folder[] {
+    const flat: Folder[] = [];
+    const traverse = (list: Folder[]) => {
+      for (const folder of list) {
+        flat.push(folder);
+        if (folder.children && folder.children.length > 0) {
+          traverse(folder.children);
+        }
+      }
+    };
+    traverse(folders);
+    return flat;
+  }
+
   async getTotalMessageCount(): Promise<number> {
     const folders = await this.getFolders();
+    const flatFolders = this.flattenFolders(folders);
     let total = 0;
 
-    for (const folder of folders) {
+    for (const folder of flatFolders) {
       const count = await this.getFolderMessageCount(folder.path);
       total += count;
     }
